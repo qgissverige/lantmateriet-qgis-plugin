@@ -14,10 +14,6 @@ Betaversioner kan installeras genom att aktivera experimentella tillägg i QGIS-
 
 ## Utvecklingsversioner
 
-Alla kodändringar i main-branchen byggs automatiskt. Genom att lägga till följande URL i QGIS-pluginhanterarens inställningar kan du installera den senaste utvecklingsversionen:
-
-```url
-https://github.com/qgissverige/lantmateriet-qgis-plugin/plugins.xml
-```
+Alla kodändringar i main-branchen byggs automatiskt. Den senaste utvecklingsversionen kan laddas ner som zip-fil från den senaste lyckade körningen av arbetsflödet "Build & Release" på [GitHub Actions](https://github.com/qgissverige/lantmateriet-qgis-plugin/actions/workflows/build-release.yml) (artefakten `lantmateriet_qgis-plugin`) och installeras i QGIS via *Installera från ZIP* i pluginhanteraren.
 
 Men kom ihåg att dessa versioner riskerar att ha stora buggar och vara allmänt instabila.

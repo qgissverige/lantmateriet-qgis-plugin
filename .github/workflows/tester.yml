@@ -7,7 +7,8 @@ on:
     paths:
       - '**.py'
       - .github/workflows/tester.yml
-      - requirements/testing.txt
+      - pyproject.toml
+      - uv.lock
 
   pull_request:
     branches:
@@ -15,12 +16,8 @@ on:
     paths:
       - '**.py'
       - .github/workflows/tester.yml
-      - requirements/testing.txt
-
-env:
-  PROJECT_FOLDER: "lantmateriet_qgis"
-  PYTHON_VERSION: 3.9
-
+      - pyproject.toml
+      - uv.lock
 
 jobs:
   tests-unit:
@@ -32,23 +29,26 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v6
       - name: Run Unit tests
-        run: uvx --with-requirements requirements/testing.txt pytest -p no:qgis tests/unit/
+        run: uv run --locked --only-group test pytest tests/unit/
 
   test-qgis:
+    name: QGIS tests (${{ matrix.qgis }})
     runs-on: ubuntu-latest
-    if: false
+
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis:
+          - "3.44"
+          - "4.4"
 
     container:
-      image: qgis/qgis:release-3_28
+      image: qgis/qgis:${{ matrix.qgis }}
       env:
-        CI: true
-        DISPLAY: ":1"
-        MUTE_LOGS: true
-        NO_MODALS: 1
-        PYTHONPATH: "/usr/share/qgis/python/plugins:/usr/share/qgis/python:."
-        QT_QPA_PLATFORM: "offscreen"
-        WITH_PYTHON_PEP: false
-        options: -v /tmp/.X11-unix:/tmp/.X11-unix -v ${{ github.workspace }}:/tests_directory
+        QT_QPA_PLATFORM: offscreen
+        # use the system python, which has the PyQGIS bindings
+        UV_PYTHON: /usr/bin/python3
+        UV_PYTHON_DOWNLOADS: never
 
     steps:
       - name: Get source code
@@ -57,16 +57,17 @@ jobs:
       - name: Print QGIS version
         run: qgis --version
 
-      - name: Setup plugin
-        run: qgis_setup.sh lantmateriet_qgis
-
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Install Python requirements
         run: |
-          python3 -m pip install -U pip setuptools wheel
-          python3 -m pip install -U -r requirements/testing.txt
+          # system site packages give access to the PyQGIS bindings
+          uv venv --system-site-packages
+          uv sync --locked --only-group test
 
-      - name: Run Unit tests
-        run: |
-          Xvfb :1 &
-          python3 -m pytest tests/qgis/
+      - name: Check that PyQGIS is importable
+        run: uv run --no-sync python -c "import qgis.core; print(qgis.core.Qgis.version())"
+
+      - name: Run QGIS tests
+        run: uv run --no-sync pytest tests/qgis/ -rs

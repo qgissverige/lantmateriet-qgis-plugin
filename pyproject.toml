@@ -1,8 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "lantmateriet-qgis"
 version = "1.0.1"
 description = "Convenient connection to several of Lantmäteriet's services"
 readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+test = [
+    "packaging>=23",
+    "pytest>=8",
+    "pytest-cov>=4",
+]
+dev = [
+    {include-group = "test"},
+    "bandit>=1.8",
+    "pre-commit>=4",
+    "pyqt5>=5.15",
+    "qgis-plugin-dev-tools>=0.13.2",
+]
+docs = [
+    "mkdocs-include-markdown-plugin>=7.1.5",
+    "mkdocs-material[imaging]>=9.6.12",
+    "mkdocstrings[python]>=0.29.1",
+]
+
+[tool.uv]
+# pyqt5-qt5 >5.15.2 has no Windows wheels
+constraint-dependencies = ["pyqt5-qt5<=5.15.2; sys_platform == 'win32'"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["lantmateriet_qgis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py39"
@@ -10,7 +45,10 @@ target-version = "py39"
 [tool.ruff.lint]
 extend-select = ["I"]
 
-[tool.qgis-plugin-ci]
-plugin_path = "lantmateriet_qgis"
-project_slug = "lantmateriet-qgis-plugin"
-github_organization_slug = "qgissverige"
+[tool.qgis_plugin_dev_tools]
+plugin_package_name = "lantmateriet_qgis"
+version_number_source = "changelog"
+license_file_path = "LICENSE.md"
+translation_language_codes = ["en"]
+translation_search_paths = ["lantmateriet_qgis"]
+translation_destination_path = "lantmateriet_qgis/resources/i18n"

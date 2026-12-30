@@ -8,13 +8,18 @@ on:
     paths:
       - .github/workflows/build-release.yml
       - "lantmateriet_qgis/**/*"
+      - CHANGELOG.md
+      - pyproject.toml
+      - uv.lock
     tags:
       - "*"
 
 jobs:
-  translation:
-    name: "Translation compilation"
+  build:
+    name: "Build & verify plugin"
     runs-on: ubuntu-latest
+    container:
+      image: qgis/qgis:3.44-noble
 
     steps:
       - name: Get source code
@@ -25,118 +30,75 @@ jobs:
 
       - name: Install translation requirements
         run: |
-          sudo apt update
-          sudo apt install qt5-qmake qttools5-dev-tools
+          apt-get update
+          apt-get install -y --no-install-recommends qttools5-dev-tools
 
-      - name: Update translations
-        run: uvx --with-requirements requirements/packaging.txt --from pyqt5-tools --python 3.11 pylupdate5 -noobsolete -verbose lantmateriet_qgis/resources/i18n/plugin_translation.pro
+      - name: Install dependencies
+        run: uv sync --locked --no-editable --group dev
 
       - name: Compile translations
-        run: lrelease lantmateriet_qgis/resources/i18n/*.ts
+        run: uv run --no-editable qgis-plugin-dev-tools transcompile
+
+      - name: Build plugin
+        run: |
+          rm -rf dist
+          uv run --no-editable qgis-plugin-dev-tools build
+
+      - name: Scan the plugin build
+        run: |
+          mkdir -p build_scan
+          python3 -m zipfile -e dist/*.zip build_scan/
+          # Scan for high severity only (-lll), matching the QGIS plugin repository policy
+          # https://plugins.qgis.org/docs/security-scanning/tools
+          uv run --no-editable bandit -r build_scan/ -lll
+
+      - name: Smoke test the plugin build
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          # QGIS adds its bundled plugins (processing) to sys.path at startup
+          PYTHONPATH=build_scan:/usr/share/qgis/python/plugins python3 -c \
+            "from lantmateriet_qgis.plugin_main import LantmaterietPlugin"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: translations-build
-          path: lantmateriet_qgis/**/*.qm
+          name: lantmateriet_qgis-plugin
+          path: dist/*.zip
           if-no-files-found: error
-          retention-days: 5
-
-  # -- NO TAGS ----------------------------------------------------------------------
-  packaging:
-    name: "Packaging plugin"
-    runs-on: ubuntu-latest
-    needs: [translation]
-
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-
-      - name: Download translations
-        uses: actions/download-artifact@v5
-        with:
-          name: translations-build
-          path: lantmateriet_qgis
-      - name: Amend gitignore to include compiled translations and add it to tracked files
-        run: |
-          # include compiled translations
-          sed -i "s|^*.qm.*| |" .gitignore
-
-          # git add full project
-          git add lantmateriet_qgis/
-
-      - name: Package the latest version
-        run: uvx --with-requirements requirements/packaging.txt --python 3.11 qgis-plugin-ci package latest --allow-uncommitted-changes
-
-      - name: Extract version from metadata
-        id: get_version
-        run: |
-          # Extract version from metadata.txt
-          version=$(grep -oP '(?<=^version=).*' lantmateriet_qgis/metadata.txt)
-          echo "VERSION=$version" >> $GITHUB_ENV
-      - name: Unzip contents
-        run: |
-          mv lantmateriet_qgis lantmateriet_qgis.backup
-          unzip lantmateriet_qgis.$VERSION.zip -d lantmateriet_qgis
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lantmateriet_qgis.${{ env.VERSION }}
-          path: lantmateriet_qgis
-          if-no-files-found: error
+          retention-days: 30
 
   # -- ONLY TAGS ----------------------------------------------------------------------
   release:
     name: "Release on tag"
     runs-on: ubuntu-latest
+    needs: [build]
     permissions:
       contents: write
-    needs: [translation]
 
     if: startsWith(github.ref, 'refs/tags/')
 
     steps:
-      - name: Checkout
+      - name: Get source code
         uses: actions/checkout@v5
 
       - name: Install uv
         uses: astral-sh/setup-uv@v6
 
-      - name: Download translations
+      - name: Download plugin zip
         uses: actions/download-artifact@v5
         with:
-          name: translations-build
-          path: lantmateriet_qgis
-
-      - name: Amend gitignore to include compiled translations and add it to tracked files
-        run: |
-          # include compiled translations
-          sed -i "s|^*.qm.*| |" .gitignore
-
-          # git add full project
-          git add lantmateriet_qgis/
-
-      - name: Rename license file
-        run: |
-          # qgis-plugin-ci requires the file to be named exactly "LICENSE"
-          git mv LICENSE.md LICENSE
+          name: lantmateriet_qgis-plugin
+          path: dist
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          files: dist/*.zip
           fail_on_unmatched_files: true
           generate_release_notes: true
 
-      - name: Deploy plugin
-        run: >-
-          uvx --with-requirements requirements/packaging.txt --python 3.11
-          qgis-plugin-ci
-          release ${GITHUB_REF/refs\/tags\//}
-          --allow-uncommitted-changes
-          --create-plugin-repo
-          --github-token ${{ secrets.GITHUB_TOKEN }}
-          --osgeo-username ${{ secrets.OSGEO_USER }}
-          --osgeo-password ${{ secrets.OSGEO_PASSWORD }}
+      - name: Publish to QGIS plugin repository
+        env:
+          QPDT_PUBLISH_USERNAME: ${{ secrets.OSGEO_USER }}
+          QPDT_PUBLISH_PASSWORD: ${{ secrets.OSGEO_PASSWORD }}
+        run: uv run --locked --group dev qgis-plugin-dev-tools publish dist/*.zip

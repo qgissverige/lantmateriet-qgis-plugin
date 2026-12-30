@@ -5,10 +5,7 @@ from qgis.gui import QgisInterface
 from qgis.PyQt.QtCore import QCoreApplication, QLocale, QTranslator
 
 import lantmateriet_qgis.core.functions  # noqa
-from lantmateriet_qgis.__about__ import (
-    DIR_PLUGIN_ROOT,
-    __title__,
-)
+from lantmateriet_qgis.__about__ import DIR_PLUGIN_ROOT
 from lantmateriet_qgis.core.locators.address import AddressLocatorFilter
 from lantmateriet_qgis.core.locators.property import PropertyLocatorFilter
 from lantmateriet_qgis.gui.dlg_settings import PluginOptionsWidgetFactory
@@ -30,12 +27,7 @@ class LantmaterietPlugin:
         self.locale: str = QgsSettings().value("locale/userLocale", QLocale().name())[
             0:2
         ]
-        locale_path: Path = (
-            DIR_PLUGIN_ROOT
-            / "resources"
-            / "i18n"
-            / f"{__title__.lower()}_{self.locale}.qm"
-        )
+        locale_path: Path = DIR_PLUGIN_ROOT / "resources" / "i18n" / f"{self.locale}.qm"
         if locale_path.exists():
             self.translator = QTranslator()
             self.translator.load(str(locale_path.resolve()))

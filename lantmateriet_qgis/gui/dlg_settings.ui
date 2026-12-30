@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+
 <ui version="4.0">
  <class>wdg_lantmateriet_settings</class>
  <widget class="QWidget" name="wdg_lantmateriet_settings">
@@ -14,7 +14,7 @@
    <string>Lantmäteriet - Settings</string>
   </property>
   <property name="locale">
-   <locale language="English" country="UnitedStates"/>
+   <locale country="UnitedStates" language="English"/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -187,49 +187,49 @@
          <string>Tjänster</string>
         </property>
         <layout class="QGridLayout" name="gridLayout">
-         <item row="0" column="1">
+         <item column="1" row="0">
           <widget class="QCheckBox" name="button_ortofoto_nedladdning">
            <property name="text">
             <string>Ortofoton Nedladdning</string>
            </property>
           </widget>
          </item>
-         <item row="1" column="1">
+         <item column="1" row="1">
           <widget class="QCheckBox" name="button_hojdgrid_nedladdning">
            <property name="text">
             <string>Markhöjdmodell Nedladdning</string>
            </property>
           </widget>
          </item>
-         <item row="0" column="0">
+         <item column="0" row="0">
           <widget class="QCheckBox" name="button_fastighetsindelning_direkt">
            <property name="text">
             <string>Fastighetsindelning Direkt</string>
            </property>
           </widget>
          </item>
-         <item row="1" column="0">
+         <item column="0" row="1">
           <widget class="QCheckBox" name="button_belagenhetsadress_direkt">
            <property name="text">
             <string>Belägenhetsadress Direkt</string>
            </property>
           </widget>
          </item>
-         <item row="2" column="0">
+         <item column="0" row="2">
           <widget class="QCheckBox" name="button_fastighet_direkt">
            <property name="text">
             <string>Fastighet och Samfällighet Direkt</string>
            </property>
           </widget>
          </item>
-         <item row="3" column="0">
+         <item column="0" row="3">
           <widget class="QCheckBox" name="button_registerbeteckning_direkt">
            <property name="text">
             <string>Registerbeteckning Direkt</string>
            </property>
           </widget>
          </item>
-         <item row="4" column="0">
+         <item column="0" row="4">
           <widget class="QCheckBox" name="button_gemensamhetsanlaggning_direkt">
            <property name="text">
             <string>Gemensamhetsanläggning Direkt</string>

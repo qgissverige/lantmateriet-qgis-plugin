@@ -2,23 +2,27 @@
 
 ## Requirements
 
-Qt Linguist tools are used to manage translations. Typically on Ubuntu:
+Translations are managed with `qpdt` (qgis-plugin-dev-tools), configured in `pyproject.toml`. It needs PyQt5's `pylupdate5` (installed with the `dev` group; on Windows `PyQt5.pylupdate_main` is used) and Qt's `lrelease` for compiling. Typically on Ubuntu:
 
 ```bash
 sudo apt install qttools5-dev-tools
 ```
 
+On Windows `lrelease` is usually not shipped with QGIS; compile the `.ts` files with Qt Linguist (`linguist.exe`) instead.
+
 ## Workflow
 
-1. Update `.ts` files:
+1. Update `.ts` files (also done by the `update-translations` pre-commit hook):
 
     ```bash
-    pylupdate5 -noobsolete -verbose lantmateriet_qgis/resources/i18n/plugin_translation.pro
+    uv run qpdt transup
     ```
 
-2. Translate your text using QLinguist or directly into `.ts` files.
-3. Compile it:
+2. Translate your text using Qt Linguist or directly in the `.ts` files in `lantmateriet_qgis/resources/i18n`.
+3. Compile them:
 
     ```bash
-    lrelease lantmateriet_qgis/resources/i18n/*.ts
+    uv run qpdt transcompile
     ```
+
+Compiled `.qm` files are not committed; they are created in the release build.

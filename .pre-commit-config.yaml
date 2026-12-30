@@ -44,7 +44,15 @@ repos:
             "--select=QGS101,QGS102,QGS103,QGS104,QGS106",
           ]
 
+  - repo: https://github.com/nlsfi/qgis-plugin-dev-tools
+    rev: v0.13.2
+    hooks:
+      - id: update-translations
+        # runs qgis-plugin-dev-tools from the project environment (activate the venv or use `uv run pre-commit`)
+        language: system
+      - id: normalize-xml
+
 ci:
     autoupdate_schedule: quarterly
-    skip: []
+    skip: [update-translations]
     submodules: false

@@ -40,7 +40,7 @@ att registrera allt.
 2. Välj _Geodataprodukter_
 3. Sök fram respektive tjänst du vill använda och klicka på högerpilen för att gå vidare
 4. Säkerställ att du väljer samma systemkonto för samtliga tjänster
-    * Du kan skapa nya systemkonton från [Mitt konto / Behörigheter](https://geotorget.lantmateriet.se/mitt-konto/kontohantering#systemkonton) 
+    * Du kan skapa nya systemkonton från [Mitt konto / Behörigheter](https://geotorget.lantmateriet.se/mitt-konto/kontohantering#systemkonton)
 5. Beroende på tjänsten kommer du behöva besvara några frågor
 
 Detta plugin kan använda sig av följande tjänster:

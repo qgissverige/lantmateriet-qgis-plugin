@@ -3,7 +3,6 @@
     "editor.bracketPairColorization.enabled": true,
     "editor.guides.bracketPairs": "active",
     "files.associations": {
-        "./requirements/*.txt": "pip-requirements",
         "metadata.txt": "ini",
         "**/*.model3": "xml",
         "**/*.ts": "xml",
@@ -12,7 +11,7 @@
     // Python
     "python.analysis.autoFormatStrings": false, // breaking PyQt translation
     "python.analysis.typeCheckingMode": "basic",
-    "python.defaultInterpreterPath": ".venv/bin/python",
+    "python.defaultInterpreterPath": ".venv/Scripts/python.exe",
     "python.terminal.activateEnvInCurrentTerminal": true,
     "python.terminal.activateEnvironment": true,
     "[python]": {

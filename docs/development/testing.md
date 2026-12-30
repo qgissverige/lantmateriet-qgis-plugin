@@ -10,24 +10,24 @@ Tests are written in 2 separate folders:
 - 3.34 < QGIS < 3.99
 
 ```bash
-python -m pip install -U -r requirements/testing.txt
+uv sync --group dev
 ```
+
+The CI runs the QGIS tests against QGIS 3.44 (LTR) and 4.4 in the official `qgis/qgis` containers.
 
 ## Run unit tests
 
 ```bash
-# run all tests with PyTest and Coverage report
-python -m pytest
+# run all tests (QGIS tests are skipped if the QGIS python bindings are not importable)
+uv run pytest
 
-# run only unit tests with pytest launcher (disabling pytest-qgis)
-python -m pytest -p no:qgis tests/unit
+# run only unit tests
+uv run pytest tests/unit
 
-# run only QGIS tests with pytest launcher
-python -m pytest tests/qgis
+# run only QGIS tests (use a python environment with PyQGIS, e.g. the OSGeo4W/QGIS python or
+# a venv created with --system-site-packages)
+uv run pytest tests/qgis
 
-# run a specific test module using standard unittest
-python -m unittest tests.unit.test_plg_metadata
-
-# run a specific test function using standard unittest
-python -m unittest tests.unit.test_plg_metadata.TestPluginMetadata.test_version_semver
+# run a specific test function
+uv run pytest tests/unit/test_plg_metadata.py::test_metadata_values
 ```

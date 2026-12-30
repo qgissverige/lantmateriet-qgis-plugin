@@ -4,22 +4,52 @@
 <context>
     <name>ConfigOptionsPage</name>
     <message>
-        <location filename="../../gui/dlg_settings.py" line="145"/>
+        <location filename="../../gui/dlg_settings.py" line="175"/>
+        <source>Lägg till scopes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="175"/>
+        <source>Följande scopes saknas i autentisering: {0}. Vill du lägga till dem?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="193"/>
+        <source>Följande fel har hittats i konfigurationen:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="196"/>
+        <source>Fel i konfigurationen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="198"/>
+        <source>Konfigurationen är korrekt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="198"/>
+        <source>Konfigurationen är korrekt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_settings.py" line="283"/>
         <source>Lägg till tjänster</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/dlg_settings.py" line="145"/>
+        <location filename="../../gui/dlg_settings.py" line="283"/>
         <source>Det finns fel i konfigurationen, verifiera och spara den på nytt.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/dlg_settings.py" line="239"/>
+        <location filename="../../gui/dlg_settings.py" line="397"/>
         <source>Tjänsten {0} finns redan men med en annan autentisering eller url. Vill du skriva över?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/dlg_settings.py" line="242"/>
+        <location filename="../../gui/dlg_settings.py" line="400"/>
         <source>Spara tjänster</source>
         <translation type="unfinished"></translation>
     </message>
@@ -96,7 +126,7 @@
     </message>
     <message>
         <location filename="../../gui/dlg_settings.ui" line="200"/>
-        <source>Höjdgrid Nedladdning</source>
+        <source>Markhöjdmodell Nedladdning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -9,7 +9,8 @@ on:
       - 'docs/**/*'
       - "lantmateriet_qgis/**/*.py"
       - "lantmateriet_qgis/metadata.txt"
-      - 'requirements/documentation.txt'
+      - 'pyproject.toml'
+      - 'uv.lock'
       - '*.md'
     tags:
       - "*"
@@ -22,7 +23,8 @@ on:
       - 'docs/**/*'
       - "lantmateriet_qgis/**/*.py"
       - "lantmateriet_qgis/metadata.txt"
-      - 'requirements/documentation.txt'
+      - 'pyproject.toml'
+      - 'uv.lock'
       - '*.md'
 
   workflow_dispatch:
@@ -57,4 +59,4 @@ jobs:
           mkdocs-material-
     - name: Install uv
       uses: astral-sh/setup-uv@v6
-    - run: uvx --with-requirements requirements/documentation.txt mkdocs gh-deploy --force
+    - run: uv run --group docs mkdocs gh-deploy --force

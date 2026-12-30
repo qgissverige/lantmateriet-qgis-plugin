@@ -5,14 +5,13 @@ ci-cd:
 dependencies:
   - changed-files:
     - any-glob-to-any-file:
-        - requirements/*.txt
-        - requirements.txt
+        - pyproject.toml
+        - uv.lock
 
 documentation:
   - changed-files:
     - any-glob-to-any-file:
         - docs/**
-        - requirements/documentation.txt
         - README.md
 
 enhancement:

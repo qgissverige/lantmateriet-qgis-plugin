@@ -15,7 +15,7 @@ tracker=https://github.com/qgissverige/lantmateriet-qgis-plugin/issues/
 
 deprecated=False
 experimental=False
-qgisMinimumVersion=3.34
+qgisMinimumVersion=3.38
 qgisMaximumVersion=4.99
 
 version=1.0.1

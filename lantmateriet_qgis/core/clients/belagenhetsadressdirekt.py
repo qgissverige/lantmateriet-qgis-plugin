@@ -1,5 +1,5 @@
 import json
-from typing import Literal, TypedDict, overload
+from typing import Literal, NotRequired, TypedDict, overload
 from uuid import UUID
 
 from qgis.core import (
@@ -151,7 +151,8 @@ class BelagenhetsadressBasinformation(Belagenhetsadress):
     objektidentitet: str
     adressplatsattribut: AdressplatsAttribut
     adressplatsnamn: AdressplatsNamn
-    adressomrade: Adressomrade
+    # Unset when gardsadressomrade is set; use gardsadressomrade["adressomrade"] then
+    adressomrade: NotRequired[Adressomrade]
     gardsadressomrade: Gardsadressomrade | None
     adressplatsanmarkning: list[AdressplatsAnmarkning]
     adressattAnlaggning: AdressattAnlaggning | None

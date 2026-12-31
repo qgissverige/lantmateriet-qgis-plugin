@@ -7,7 +7,7 @@ from qgis.core import (
     QgsGeocoderInterface,
     QgsGeocoderResult,
 )
-from qgis.PyQt.QtCore import QVariant
+from qgis.PyQt.QtCore import QMetaType
 
 from lantmateriet_qgis.core.clients import (
     FastighetsindelningDirektClient,
@@ -26,17 +26,17 @@ class FastighetsindelningDirektGeocoder(QgsGeocoderInterface):
 
     def appendedFields(self) -> QgsFields:
         fields = QgsFields()
-        fields.append(QgsField("registerenhetsreferens", QVariant.String))
-        fields.append(QgsField("objekttyp", QVariant.String))
-        fields.append(QgsField("senastandrad", QVariant.DateTime))
-        fields.append(QgsField("lanskod", QVariant.String))
-        fields.append(QgsField("kommunkod", QVariant.String))
-        fields.append(QgsField("kommunnamn", QVariant.String))
-        fields.append(QgsField("trakt", QVariant.String))
-        fields.append(QgsField("block", QVariant.String))
-        fields.append(QgsField("enhet", QVariant.Int))
-        fields.append(QgsField("omradesnummer", QVariant.Int))
-        fields.append(QgsField("etikett", QVariant.String))
+        fields.append(QgsField("registerenhetsreferens", QMetaType.Type.QString))
+        fields.append(QgsField("objekttyp", QMetaType.Type.QString))
+        fields.append(QgsField("senastandrad", QMetaType.Type.QDateTime))
+        fields.append(QgsField("lanskod", QMetaType.Type.QString))
+        fields.append(QgsField("kommunkod", QMetaType.Type.QString))
+        fields.append(QgsField("kommunnamn", QMetaType.Type.QString))
+        fields.append(QgsField("trakt", QMetaType.Type.QString))
+        fields.append(QgsField("block", QMetaType.Type.QString))
+        fields.append(QgsField("enhet", QMetaType.Type.Int))
+        fields.append(QgsField("omradesnummer", QMetaType.Type.Int))
+        fields.append(QgsField("etikett", QMetaType.Type.QString))
         return fields
 
     def wkbType(self) -> Qgis.WkbType:

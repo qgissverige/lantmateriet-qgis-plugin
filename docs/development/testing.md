@@ -7,7 +7,7 @@ Tests are written in 2 separate folders:
 
 ## Requirements
 
-- 3.34 < QGIS < 3.99
+- 3.38 <= QGIS < 3.99
 
 ```bash
 uv sync --group dev

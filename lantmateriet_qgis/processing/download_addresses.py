@@ -83,7 +83,7 @@ def to_feature(
         address["objektidentitet"],
         address["adressplatsattribut"],
         address.get("adressplatsnamn"),
-        address["adressomrade"],
+        address.get("adressomrade"),
         address.get("gardsadressomrade"),
         address.get("adressplatsanmarkning", []),
         address.get("adressattAnlaggning"),

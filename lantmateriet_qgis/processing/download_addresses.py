@@ -33,49 +33,70 @@ from lantmateriet_qgis.core.clients.belagenhetsadressdirekt import (
 )
 from lantmateriet_qgis.core.settings import Settings
 
-fields = QgsFields()
-fields.append(QgsField("objektidentitet", QMetaType.Type.QString))
-fields.append(QgsField("adressplatsattribut", QMetaType.Type.QVariantMap, "json"))
-fields.append(QgsField("adressplatsnamn", QMetaType.Type.QVariantMap, "json"))
-fields.append(QgsField("adressomrade", QMetaType.Type.QVariantMap, "json"))
-fields.append(QgsField("gardsadressomrade", QMetaType.Type.QVariantMap, "json"))
-fields.append(
-    QgsField(
-        "adressplatsanmarkning",
-        QMetaType.Type.QVariantList,
-        "json",
-        subType=QMetaType.Type.QVariantMap,
-    )
-)
-fields.append(QgsField("adressattAnlaggning", QMetaType.Type.QVariantMap, "json"))
-fields.append(QgsField("distriktstillhorighet", QMetaType.Type.QVariantMap, "json"))
-fields.append(QgsField("registerenhetsreferens", QMetaType.Type.QVariantMap, "json"))
+JSON_FIELD_NAMES = [
+    "adressplatsattribut",
+    "adressplatsnamn",
+    "adressomrade",
+    "gardsadressomrade",
+    "adressplatsanmarkning",
+    "adressattAnlaggning",
+    "distriktstillhorighet",
+    "registerenhetsreferens",
+]
 
 
-def to_feature(address: BelagenhetsadressTotal) -> QgsFeature:
-    feature = QgsFeature(fields)
+def create_fields(as_text: bool) -> QgsFields:
+    """Create the output fields, optionally with JSON stored as text.
+
+    Some formats (GeoJSON, Shapefile) can't store map/list fields.
+    """
+    result = QgsFields()
+    result.append(QgsField("objektidentitet", QMetaType.Type.QString))
+    for name in JSON_FIELD_NAMES:
+        if as_text:
+            result.append(QgsField(name, QMetaType.Type.QString))
+        elif name == "adressplatsanmarkning":
+            result.append(
+                QgsField(
+                    name,
+                    QMetaType.Type.QVariantList,
+                    "json",
+                    subType=QMetaType.Type.QVariantMap,
+                )
+            )
+        else:
+            result.append(QgsField(name, QMetaType.Type.QVariantMap, "json"))
+    return result
+
+
+fields = create_fields(as_text=False)
+text_fields = create_fields(as_text=True)
+
+
+def to_feature(
+    address: BelagenhetsadressTotal, output_fields: QgsFields = fields
+) -> QgsFeature:
+    as_text = output_fields.field("adressplatsattribut").type() == QMetaType.Type.QString
+    feature = QgsFeature(output_fields)
     feature.setGeometry(address["geometry"])
-    feature.setAttributes(
-        [
-            address["objektidentitet"],
-            json.dumps(address["adressplatsattribut"]),
-            address["adressplatsnamn"] if "adressplatsnamn" in address else None,
-            address["adressomrade"],
-            address["gardsadressomrade"] if "gardsadressomrade" in address else None,
-            address["adressplatsanmarkning"]
-            if "adressplatsanmarkning" in address
-            else [],
-            address["adressattAnlaggning"]
-            if "adressattAnlaggning" in address
-            else None,
-            address["distriktstillhorighet"]
-            if "distriktstillhorighet" in address
-            else None,
-            address["registerenhetsreferens"],
+    values = [
+        address["objektidentitet"],
+        address["adressplatsattribut"],
+        address.get("adressplatsnamn"),
+        address["adressomrade"],
+        address.get("gardsadressomrade"),
+        address.get("adressplatsanmarkning", []),
+        address.get("adressattAnlaggning"),
+        address.get("distriktstillhorighet"),
+        address["registerenhetsreferens"],
+    ]
+    if as_text:
+        values = [
+            v if i == 0 or v is None else json.dumps(v, ensure_ascii=False)
+            for i, v in enumerate(values)
         ]
-    )
+    feature.setAttributes(values)
     return feature
-
 
 class AbstractDownloadPropertiesAlgorithm(QgsProcessingAlgorithm):
     OUTPUT = "OUTPUT"
@@ -100,24 +121,35 @@ class AbstractDownloadPropertiesAlgorithm(QgsProcessingAlgorithm):
         self,
         parameters: dict[str, Any],
         context: QgsProcessingContext,
-    ) -> tuple[QgsFeatureSink, str]:
-        (sink, dest_id) = self.parameterAsSink(
-            parameters,
-            self.OUTPUT,
-            context,
-            fields,
-            QgsWkbTypes.Type.Point,
-            QgsCoordinateReferenceSystem.fromEpsgId(3006),
-        )
-        if sink is None:
-            raise QgsProcessingException(self.invalidSinkError(parameters, self.OUTPUT))
+    ) -> tuple[QgsFeatureSink, str, QgsFields]:
+        crs = QgsCoordinateReferenceSystem.fromEpsgId(3006)
+        error: Exception | None = None
+        # Fall back to text fields for formats that can't store JSON (e.g. GeoJSON, Shapefile)
+        for output_fields in (fields, text_fields):
+            try:
+                (sink, dest_id) = self.parameterAsSink(
+                    parameters,
+                    self.OUTPUT,
+                    context,
+                    output_fields,
+                    QgsWkbTypes.Type.Point,
+                    crs,
+                )
+            except QgsProcessingException as e:
+                error = e
+                continue
+            if sink is not None:
+                return sink, dest_id, output_fields
 
-        return sink, dest_id
+        raise error or QgsProcessingException(
+            self.invalidSinkError(parameters, self.OUTPUT)
+        )
 
     @classmethod
     def add_address_objects(
         cls,
         sink: QgsFeatureSink,
+        output_fields: QgsFields,
         references: list[BelagenhetsadressReference],
         feedback: QgsProcessingFeedback,
         client: BelagenhetsadressDirektClient,
@@ -138,7 +170,7 @@ class AbstractDownloadPropertiesAlgorithm(QgsProcessingAlgorithm):
             objects = client.get_many(
                 [ref["objektidentitet"] for ref in chunk], "total"
             )
-            features = [to_feature(obj) for obj in objects]
+            features = [to_feature(obj, output_fields) for obj in objects]
             sink.addFeatures(features, QgsFeatureSink.Flag.FastInsert)
 
             feedback.setProgress(from_ + int(current * total))
@@ -181,7 +213,7 @@ class DownloadAddressesPolygonAlgorithm(AbstractDownloadPropertiesAlgorithm):
                 self.invalidSourceError(parameters, self.INPUT)
             )
 
-        (sink, dest_id) = self.load_sink(parameters, context)
+        (sink, dest_id, output_fields) = self.load_sink(parameters, context)
 
         s = Settings.load_from_settings()
         if (
@@ -217,7 +249,7 @@ class DownloadAddressesPolygonAlgorithm(AbstractDownloadPropertiesAlgorithm):
             feedback.setProgress(int(current * total))
 
         self.add_address_objects(
-            sink, list(references.values()), feedback, client, 50.0
+            sink, output_fields, list(references.values()), feedback, client, 50.0
         )
 
         return {self.OUTPUT: dest_id}
@@ -263,7 +295,7 @@ class DownloadAddressesBoundingAlgorithm(AbstractDownloadPropertiesAlgorithm):
         if extent is None:
             raise QgsProcessingException("Invalid extent provided")
 
-        (sink, dest_id) = self.load_sink(parameters, context)
+        (sink, dest_id, output_fields) = self.load_sink(parameters, context)
 
         s = Settings.load_from_settings()
         if (
@@ -280,7 +312,9 @@ class DownloadAddressesBoundingAlgorithm(AbstractDownloadPropertiesAlgorithm):
         references = client.get_references_from_geometry(QgsGeometry.fromRect(extent))
         feedback.setProgress(20.0)
 
-        self.add_address_objects(sink, references, feedback, client, 20.0)
+        self.add_address_objects(
+            sink, output_fields, references, feedback, client, 20.0
+        )
 
         return {self.OUTPUT: dest_id}
 
